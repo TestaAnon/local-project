@@ -8,14 +8,17 @@
 
 `<START>` is `HEAD`, unless this task continues an open pull request. Then `<START>` is that pull request's head.
 
-From `<WORKSPACE>`, run:
+`<TREE>` is `<WORKSPACE>/.grok/worktrees/<TASK-ID>`. `<BRANCH>` is `coord/<TASK-ID>`.
 
-```
-git worktree add -b coord/<TASK-ID> <WORKSPACE>/.grok/worktrees/<TASK-ID> <START>
-```
+From `<WORKSPACE>`:
+
+1. When `<TREE>` already exists and `git -C <TREE> rev-parse --abbrev-ref HEAD` prints `<BRANCH>`, use `<TREE>`. Do not run `git worktree add`.
+2. When `<TREE>` does not exist and `git show-ref --verify --quiet refs/heads/<BRANCH>` succeeds, run `git worktree add <TREE> <BRANCH>`.
+3. When neither `<TREE>` nor `<BRANCH>` exists, run `git worktree add -b <BRANCH> <TREE> <START>`.
+4. When `<TREE>` exists and its branch is not `<BRANCH>`, stop. Report `git -C <TREE> rev-parse --abbrev-ref HEAD` and `git worktree list`. Do not edit `<WORKSPACE>` itself.
 
 Every product edit happens under that worktree. Report that absolute path.
 
-If `git worktree add` fails, stop and report the command's output. Do not edit `<WORKSPACE>` itself.
+If `git worktree add` fails, stop and report the command's output. Do not edit `<WORKSPACE>` itself. Do not create a second worktree for the same task.
 
 **Checks.** The worktree path exists, the branch is `coord/<TASK-ID>`, and no product edit is in `<WORKSPACE>` itself.
