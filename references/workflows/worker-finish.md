@@ -8,7 +8,7 @@ The done file is one absolute path, chosen before the spawn and written into the
 
 `<workspace>/.grok/local-project-done/<TASK-ID>`
 
-That path is the same for a shared checkout and for a worktree, including a worktree the spawn tool created. The directory may not exist yet. The worker creates it. The worker writes that file even when the product edits are in a worktree and this path is in the shared checkout. The worker does not create `<workspace>/.grok/worktrees/<TASK-ID>` unless the kickoff's worktree steps created it. The report names the absolute checkout the worker edited, and the coordinator records that path on the task row. The line is a commit hash, `none` when the task changed no files, or `stopped: ` followed by the reason.
+That path is the same for a shared checkout and for a worktree, including a worktree the spawn tool created. The directory may not exist yet. The worker creates it. The worker writes that file even when the product edits are in a worktree and this path is in the shared checkout. The worker does not create `<workspace>/.grok/worktrees/<TASK-ID>` unless the kickoff's worktree steps created it. The report names the absolute checkout the worker edited, and the coordinator records that path in the task row's `checkout:` field. The line is a commit hash, `none` when the task changed no files, or `stopped: ` followed by the reason.
 
 **Steps.**
 

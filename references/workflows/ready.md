@@ -1,6 +1,6 @@
 # Call a PR ready
 
-**Use when** a pull request from this project is about to be called ready, or a keep-ready watch ticks.
+**Use when** a pull request from this project is about to be called ready, or a keep-ready watch ticks. A finished branch with no pull request does not use this workflow. The coordinator merges that branch only after the done-bar checks in `preferences.md` have passed.
 
 **Result.** The owner hears two facts from commands run this turn: merge status, and CI status. When those checks pass, the coordinator decides whether to merge. Workers do not merge. When the owner asked to merge this pull request themselves, the coordinator does not merge it.
 
