@@ -58,7 +58,7 @@ The steps live in `references/workflows/git-identity.md` beside this skill. Duri
 
 ## Binding file
 
-Write `<workspace>/.grok/rules/local-project.md` from `references/session-rule.md`, with `{{STORE}}` replaced by the absolute store path. Create `.grok/rules/` if it is missing. Later sessions load it at start. The session that writes it does not load it.
+Before writing the file, when `<workspace>/.git` exists, append any of these lines that are not already in `<workspace>/.git/info/exclude`: `.grok/rules/local-project.md`, `.grok/worktrees/`, and `.grok/local-project-done/`. Create `.git/info` if it is missing. Then write `<workspace>/.grok/rules/local-project.md` from `references/session-rule.md`, with `{{STORE}}` replaced by the absolute store path. Create `.grok/rules/` if it is missing. Later sessions load it at start. The session that writes it does not load it.
 
 Skip this write when Workspace says not to. A skipped write still leaves the store usable from `/local-project <slug>`.
 
