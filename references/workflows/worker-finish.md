@@ -12,14 +12,14 @@ That path is the same for a shared checkout and for a worktree, including a work
 
 **Steps.**
 
-1. Handle each done line once. The Watching row records the line already handled. When this wake's line matches that record, stop. Send nothing. A wake that is only the watcher's exit, after its sentinel was already handled, sends nothing.
+1. Handle each done line once. The Watching row records the line already handled. When this wake's line matches that record, stop. Send nothing. A wake that is only the watcher's exit, after its sentinel was already handled, sends nothing. Deleting the done file clears that recorded line. The next write is a new line even when its text is `none` again.
 2. Read the report. The done line is the first line of the done file. The report is the worker's message, or `internal/<task-id>.md` when that file exists. When the wake has no worker message and that evidence file is missing, read the worker's final message from its result and file it before the checks.
-3. A line that starts with `stopped` is not a review. Reply with that reason, leave the row In Progress, and do not arm another watcher until a steer. That steer deletes the done file first.
-4. Otherwise run the Status checks in `preferences.md` before moving the row to For Review. When a check fails, delete the done file, steer once with that output, and tell the worker to write the same path again after the fix. Leave the row In Progress and arm one new watcher. Reply with the failed check. That reply is the one for this line.
+3. A line that starts with `stopped` is not a review. Reply with that reason, leave the row In Progress, and do not arm another watcher until a steer. That steer deletes the done file and clears the handled line first.
+4. Otherwise run the Status checks in `preferences.md` before moving the row to For Review. When a check fails, delete the done file, clear the handled line, steer once with that output, and tell the worker to write the same path again after the fix. Leave the row In Progress and arm one new watcher. Reply with the failed check. That reply is the one for this line.
 5. When the checks pass, set the handoff status to `finished` and move the row to For Review. Update `notes.md` and `handoff.md` before the reply. Reply and lead with what the owner can act on. When `handoff.md` says overnight is in effect and the owner did not ask for a message, update the store and skip the reply. When overnight is in effect, every workstream row is in For Review, and no integration worker is recorded, spawn that worker once, as `workflows/overnight.md` describes.
 6. Stop this task's watcher when the row leaves In Progress. Kill its pid, then await that shell so the exit does not start a turn. Do not arm the loop skill's heartbeat. A failed check, and an owner sending the review back, each arm one new watcher, and only after the done file has been deleted.
 
-**Watcher.** Arm it in the spawn turn, after the spawn returns an id, and again after a failed check has deleted the done file. When a watcher for that task id is already running, do not start another.
+**Watcher.** Arm it in the spawn turn, after the spawn returns an id, and again after a failed check has deleted the done file. Before arming, delete the done file if it is present and clear the handled line. The watcher is waiting for a new write. When a watcher for that task id is already running, do not start another.
 
 This is only the event watcher. Arming does not run this workflow. Do not run a finish prompt at arm time. Do not arm the loop skill's fallback heartbeat, and do not re-arm one when this watcher wakes.
 

@@ -2,7 +2,7 @@
 
 **Use when** the spawn tool did not create a worktree. The kickoff replaces `<TASK-ID>`, `<WORKSPACE>`, and `<START>`.
 
-**Result.** Product edits exist only under `<WORKSPACE>/.grok/worktrees/<TASK-ID>`, on branch `coord/<TASK-ID>`.
+**Result.** Product edits exist only in the checkout this file chooses, on branch `coord/<TASK-ID>`. That checkout is the one already holding the branch, or else `<WORKSPACE>/.grok/worktrees/<TASK-ID>`.
 
 **Steps.**
 
@@ -12,10 +12,11 @@
 
 From `<WORKSPACE>`:
 
-1. When `<TREE>` already exists and `git -C <TREE> rev-parse --abbrev-ref HEAD` prints `<BRANCH>`, use `<TREE>`. Do not run `git worktree add`.
-2. When `<TREE>` does not exist and `git show-ref --verify --quiet refs/heads/<BRANCH>` succeeds, run `git worktree add <TREE> <BRANCH>`.
-3. When neither `<TREE>` nor `<BRANCH>` exists, run `git worktree add -b <BRANCH> <TREE> <START>`.
-4. When `<TREE>` exists and its branch is not `<BRANCH>`, stop. Report `git -C <TREE> rev-parse --abbrev-ref HEAD` and `git worktree list`. Do not edit `<WORKSPACE>` itself.
+1. When `git worktree list` shows `<BRANCH>` already checked out, use that checkout's path. Do not run `git worktree add`.
+2. When `<TREE>` already exists and `git -C <TREE> rev-parse --abbrev-ref HEAD` prints `<BRANCH>`, use `<TREE>`. Do not run `git worktree add`.
+3. When `<TREE>` does not exist and `git show-ref --verify --quiet refs/heads/<BRANCH>` succeeds, run `git worktree add <TREE> <BRANCH>`.
+4. When neither `<TREE>` nor `<BRANCH>` exists, run `git worktree add -b <BRANCH> <TREE> <START>`.
+5. When `<TREE>` exists and its branch is not `<BRANCH>`, stop. Report `git -C <TREE> rev-parse --abbrev-ref HEAD` and `git worktree list`. Do not edit `<WORKSPACE>` itself.
 
 Every product edit happens under that worktree. Report that absolute path.
 

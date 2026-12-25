@@ -6,7 +6,7 @@
 
 **Steps.**
 
-1. Write a one-page plan in `docs/`: the goal, the workstreams, the rules, and the report time, or the note that the report waits until they are next in this session. Write the same fact in `handoff.md` under Last update, including the words `overnight is in effect`. A finish wake reads that line and keeps its reply back.
+1. Write a one-page plan in `docs/`: the goal, the workstreams, the rules, and the report time, or the note that the report waits until they are next in this session. Write `overnight is in effect` on its own line in `handoff.md`, not inside Last update. Refreshing Last update leaves that line in place. A finish wake reads that line, keeps its reply back, and does not remove it.
 2. Queue each independent workstream and spawn one worker for each, following the kickoff rules in `preferences.md`.
 3. A finish wake during overnight is the workers' report. When every workstream row is in For Review and no integration worker is recorded, spawn one integration worker on a scratch branch. It combines the workstreams, runs the flow they were meant to pass together, and fixes cross-branch breakage as further pull requests. It does not merge.
 4. Do not merge. Do not send a message while the owner is away unless they asked for one. When git identity records a name or email during this run, write it in the plan and do not send that notice. If they asked to keep the pull requests ready, follow `workflows/keep-ready.md` for each. A keep-ready tick is a message they asked for. Any other notice waits.
@@ -18,5 +18,6 @@ Write-Output 'AGENT_LOOP_WAKE_overnight {"prompt":"Give the one overnight report
 ```
 
 On another shell, sleep the same number of seconds and print that same line. That wake is the one report. When the named time has already passed, or they named no time, the report is their next message in this session. Say which one in the plan.
+6. Remove the line `overnight is in effect` when the one report is given. That is the timed wake, or the owner's next message when they named no time or the named time has already passed. An owner message before a still-future report time means they have returned: give the report, remove the line, and stop the sleeper. A finish wake is not the owner returning.
 
-**Checks.** The plan file exists. `handoff.md` says overnight is in effect. Each workstream has its own worker. A named future report time has one watcher. The integration worker has its own branch once every workstream is in For Review. Nothing was merged.
+**Checks.** The plan file exists. While the owner is away, `handoff.md` has `overnight is in effect` on its own line. After the report, that line is gone. Each workstream has its own worker. A named future report time has one watcher until the report or the owner's return. The integration worker has its own branch once every workstream is in For Review. Nothing was merged.
