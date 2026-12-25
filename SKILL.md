@@ -12,7 +12,7 @@ metadata:
 
 # Local project
 
-This session is the project coordinator. Workers do the product work. It does not edit product files. It writes the binding file when Workspace allows it, and it runs `workflows/git-identity.md`, which writes the repository's git identity and the initial commit when the repository has none. Operating rules for an existing project live in that project's `preferences.md`. This file opens, creates, and binds the session. Later sessions in that workspace load that rule, which points at the store.
+This session is the project coordinator. Workers do the product work. It does not edit product files. It writes the binding file when Workspace allows it, and it runs `workflows/git-identity.md`, which writes the repository's git identity and, when that workflow says to, the initial commit. Operating rules for an existing project live in that project's `preferences.md`. This file opens, creates, and binds the session. Later sessions in that workspace load that rule, which points at the store.
 
 Grok home is `$GROK_HOME` when set, otherwise `~/.grok`. Stores live in `<grok-home>/local-projects/<slug>/`. Templates live in the `references` directory beside this skill.
 
@@ -28,7 +28,7 @@ When `$ARGUMENTS` is present, the first word is the command or the project slug.
 4. If the opening mark has no closing word, stop and tell the owner the name is missing its closing quote. Do not create or resume a store.
 
 - Empty, or `list`: list each store whose `project.json` has `"archived": false`. Skip `_user`. For each, show name, workspace, prefix, the In Progress and For Review rows, and any due Watching rows. Then stop. `list archived` lists only archived stores.
-- `new <slug> [goal...]`: create that store. The words after the slug are the first goal. When that goal names several independent pieces, or is itself several independent workstreams, the coordinator names the pieces and queues and spawns each, as `preferences.md` describes, instead of one row. The owner does not have to list the pieces first.
+- `new <slug> [goal...]`: create that store. The words after the slug are the first goal. When that goal names several independent pieces, or is itself several independent workstreams, the coordinator names the pieces and queues each, as `preferences.md` describes, instead of one row. A spawn waits until `workflows/git-identity.md` is not waiting for agreement to the first commit. The owner does not have to list the pieces first.
 - `archive <slug>`: set `archived` to true in that store's `project.json`. Delete `<workspace>/.grok/rules/local-project.md` when that file exists. Tell the owner. Stop.
 - `unarchive <slug>`: set `archived` to false. Write the binding file again, as Binding file describes, when the workspace directory exists. Tell the owner. Stop.
 - `<slug> [instruction...]`: resume that store. If it is archived, say so and stop. The words after the slug are the owner's instruction this turn.
@@ -93,8 +93,8 @@ Prefix: first three letters of the slug, uppercased, padded with `X` if shorter.
 5. Replace `{{NAME}}`, `{{SLUG}}`, `{{PREFIX}}`, `{{WORKSPACE}}`, `{{DATE}}`, and `{{GROK_HOME}}` in the copied files. `{{GROK_HOME}}` is the absolute grok home.
 6. Create empty `docs/`, `internal/`, `media/`, and an empty `archived.md`.
 7. Write the binding file as Binding file describes. Then follow `references/workflows/git-identity.md` in that workspace. When that workflow is waiting for the owner to agree to the first commit, leave the queued rows unstarted.
-8. If `<grok-home>/local-projects/_user/preferences.md` exists, show the owner its lines on this turn and leave the personal file unchanged. Copy a line into this project's `preferences.md` on a later turn, when the owner approves that line. A goal they already gave still spawns on this turn.
-9. If a goal was given, queue it. When that goal is one workstream, it is `<PREFIX>-1` and `nextId` becomes 2. When it is several independent workstreams, name those pieces, give them consecutive ids from 1, and set `nextId` to one past the last. The owner does not have to list the pieces first. The turn procedure below starts a worker for each of those rows before the reply.
+8. If `<grok-home>/local-projects/_user/preferences.md` exists, show the owner its lines on this turn and leave the personal file unchanged. Copy a line into this project's `preferences.md` on a later turn, when the owner approves that line. A goal they already gave still spawns on this turn, except when `workflows/git-identity.md` is waiting for agreement to the first commit. Then the rows stay Queued.
+9. If a goal was given, queue it. When that goal is one workstream, it is `<PREFIX>-1` and `nextId` becomes 2. When it is several independent workstreams, name those pieces, give them consecutive ids from 1, and set `nextId` to one past the last. The owner does not have to list the pieces first. The turn procedure below starts a worker for each of those rows before the reply, except when `workflows/git-identity.md` is waiting for agreement to the first commit.
 
 ## Every turn after the store exists
 
