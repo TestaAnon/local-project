@@ -12,7 +12,7 @@
 
 From `<WORKSPACE>`:
 
-1. When `git worktree list` shows `<BRANCH>` already checked out, use that checkout's path. Do not run `git worktree add`.
+1. When `git worktree list` shows `<BRANCH>` checked out at `<WORKSPACE>`, stop. Write the done file with `stopped: branch <BRANCH> is checked out at the shared workspace`. Do not edit `<WORKSPACE>`, and do not run `git worktree add`. When `git worktree list` shows `<BRANCH>` checked out at any other path, use that checkout's path. Do not run `git worktree add`.
 2. When `<TREE>` already exists and `git -C <TREE> rev-parse --abbrev-ref HEAD` prints `<BRANCH>`, use `<TREE>`. Do not run `git worktree add`.
 3. When `<TREE>` does not exist and `git show-ref --verify --quiet refs/heads/<BRANCH>` succeeds, run `git worktree add <TREE> <BRANCH>`.
 4. When neither `<TREE>` nor `<BRANCH>` exists, run `git worktree add -b <BRANCH> <TREE> <START>`.
