@@ -11,4 +11,4 @@
 3. On a tick, follow `workflows/ready.md`. One steer per topic to the recorded worker.
 4. Stop the loop and clear the row when the owner says to stop, or when the pull request has merged.
 
-**Checks.** One watch row exists for this pull request. One loop is armed. The coordinator did not merge. A closed session does not keep the loop, and the owner has been told that.
+**Checks.** One watch row exists for this pull request. One loop is armed. The coordinator did not merge this pull request, because the owner asked to merge it. A closed session does not keep the loop, and the owner has been told that.

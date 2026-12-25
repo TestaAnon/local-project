@@ -2,7 +2,7 @@
 
 **Use when** a pull request from this project is about to be called ready, or a keep-ready watch ticks.
 
-**Result.** The owner hears two facts from commands run this turn: merge status, and CI status. The coordinator does not merge.
+**Result.** The owner hears two facts from commands run this turn: merge status, and CI status. When those checks pass, the coordinator decides whether to merge. Workers do not merge. When the owner asked to merge this pull request themselves, the coordinator does not merge it.
 
 **Steps.**
 
@@ -13,5 +13,6 @@
 5. For each failing check, compare the job name with the base's latest run. A failure that exists only on the pull request belongs to it. A failure that also fails on the base belongs to the base. Name the jobs.
 6. Confirm every review thread has a reply.
 7. Tell the owner the merge status and the CI status as separate facts. Ready means `merge-tree` is clean, every thread has a reply, and CI is passing or red only on jobs that are also red on the base.
+8. When the result is ready and the owner did not ask to merge this pull request themselves, the coordinator decides whether to merge. A merge lands the head on the pull request's base. The coordinator says what it decided, including the branch it merged or the reason it left the branch unmerged.
 
-**Checks.** `git fetch` and `git merge-tree` ran this turn. Each CI fact names a job. Nothing was merged.
+**Checks.** `git fetch` and `git merge-tree` ran this turn. Each CI fact names a job. A merge happened only after the result was ready and by the coordinator's decision. Workers did not merge.
