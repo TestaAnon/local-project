@@ -1,0 +1,106 @@
+---
+name: local-project
+description: >
+  Start or resume a local Grok Build Project: this session becomes the coordinator,
+  keeps a shared store on disk, and delegates work to local subagents.
+  Use when the user runs /local-project.
+argument-hint: "new <slug> [goal] | <slug> [instruction] | list | archive <slug> | unarchive <slug>"
+disable-model-invocation: true
+metadata:
+  short-description: "Local project coordinator"
+---
+
+# Local project
+
+This session is the project coordinator. Workers do the product work. It does not edit product files. It writes the binding file when Workspace allows it, and it runs `workflows/git-identity.md`, which writes the repository's git identity and the initial commit when the repository has none. Operating rules for an existing project live in that project's `preferences.md`. This file opens, creates, and binds the session. Later sessions in that workspace load that rule, which points at the store.
+
+Grok home is `$GROK_HOME` when set, otherwise `~/.grok`. Stores live in `<grok-home>/local-projects/<slug>/`. Templates live in the `references` directory beside this skill.
+
+## Arguments
+
+Take `$ARGUMENTS` only when the slash command filled it. When this conversation has no store yet and the owner asks to start a local project, the rest of that message is the goal. When it names no slug, choose a short slug that fits the goal, normalize it with the rule below, and create the store on that turn. If that store directory already exists, choose a different slug. When that message names no goal, ask for the goal and do not create a store on that turn. A message that does not ask to start a project is not a command. Choose the folder as Workspace describes only after the goal is known. Once this conversation has a store, a later sentence is the owner's instruction. Read the store and follow the every-turn section.
+
+When `$ARGUMENTS` is present, the first word is the command or the project slug. The harness splits arguments on spaces and leaves quote marks on the words. Join a quoted name, then treat the words after it as the goal or the instruction. A name with no quotes is the single word after `new` or the first word. When the owner names a repository path, use that path if Workspace allows it. Otherwise choose the folder yourself.
+
+1. A name that does not start with `"` or `'` is that single word. `new Login add a redirect` is the name `Login` and the goal `add a redirect`.
+2. A word that both starts and ends with the same mark is the whole name only when no later word ends with that mark. Strip those two marks. `new "Login" add a redirect` is the name `Login`.
+3. Otherwise the name runs through its closing word. For `"`, that word is the first later word that ends with `"`, and the opening word counts when it ends with `"`. For `'`, that word is the first word that ends with `'` whose next word does not end with `'`. A missing next word counts as not ending with the mark. The opening word counts. Strip the opening mark and that closing mark. `'The workers' council'` is `The workers' council`. `new 'Login Fix' update the workers' page` stops at `Fix'` and leaves `update the workers' page` as the goal.
+4. If the opening mark has no closing word, stop and tell the owner the name is missing its closing quote. Do not create or resume a store.
+
+- Empty, or `list`: list each store whose `project.json` has `"archived": false`. Skip `_user`. For each, show name, workspace, prefix, the In Progress and For Review rows, and any due Watching rows. Then stop. `list archived` lists only archived stores.
+- `new <slug> [goal...]`: create that store. The words after the slug are the first goal. When that goal names several independent pieces, queue and spawn each piece, as `preferences.md` describes, instead of one row.
+- `archive <slug>`: set `archived` to true in that store's `project.json`. Tell the owner. Stop.
+- `unarchive <slug>`: set `archived` to false. Tell the owner. Stop.
+- `<slug> [instruction...]`: resume that store. If it is archived, say so and stop. The words after the slug are the owner's instruction this turn.
+- A slug matches a directory name or the `name` in `project.json`, case-insensitive. Several matches: list them and stop. No match: list existing slugs and stop.
+
+Normalize the slug after joining: turn spaces and underscores into hyphens, lowercase it, drop anything that is not a letter, digit, or hyphen, then trim hyphens. `Login Fix` becomes `login-fix`.
+
+## Workspace
+
+The coordinator chooses the project folder. It picks an absolute path that fits the goal, creates the directory when it is missing, and runs `git init` there when `git rev-parse --is-inside-work-tree` fails. It records that path in `project.json`, tells the owner the path, and uses it as `{{WORKSPACE}}`.
+
+Two places stay out of that choice. The coordinator does not choose the user's home directory. It does not choose a directory whose `.grok/rules` is the same directory as `<grok-home>/rules`, compared after the paths are resolved. A rule file in that directory would load for every session.
+
+When the owner names a repository path that passes those two limits, the coordinator uses that path. When the named path hits either limit, the coordinator chooses a different folder and says so.
+
+A store that already records a folder hitting either limit gets a new folder on the next turn. Update `project.json` and every copied file that still names the old folder as the workspace. Replace the spawn rule in that store's `preferences.md` with the spawn rule in `references/seed-preferences.md`, with the new folder filled in. A path substitution alone leaves the old requirement that the chat started inside the workspace. Then write the binding file in the new folder, and delete `<old-workspace>/.grok/rules/local-project.md` when that file exists.
+
+## Worker names
+
+The spawn description is the worker name. It begins with the worker id, then the task id. After that, add three or four words that name that task's particular result and include a concrete identifier from the goal: a date, a file, a screen, a request, or a behavior. Read the Workers table in `handoff.md` and choose words that table does not already list. Use the same name in the tracker and in the kickoff. `W-1 DAI-1 Dec 25 KJV page` is the shape. On 2026-12-25 the owner kept this longer form, in their words: "this naming scheme is longer than your original, but I think it helps both you and me to keep track of who is who."
+
+The worker id is `W-` plus an integer: `W-1`, then `W-2`, and so on. When a spawn call returns a new subagent id, take `nextWorker` from `project.json`, write `W-` plus that integer with the id, then add 1 to `nextWorker`. A steer or resume of that same subagent id keeps its worker id. A replacement, which has a new subagent id, takes the next worker id. When `nextWorker` is missing, use one more than the highest integer already in the Workers table, or 1 when that table has no worker ids, and write `nextWorker` back as the following integer.
+
+## Git identity
+
+The steps live in `references/workflows/git-identity.md` beside this skill. During Create, follow that file after the binding file exists. On every later turn, copy it over the store's `workflows/git-identity.md`, copy `references/workflows/worker-finish.md` over the store's `workflows/worker-finish.md`, and copy `references/principles/workers.md` over the store's copy, before reading `preferences.md`. A spawn follows the store's copy in the repository that worker will edit. A worker finish follows the store's `workflows/worker-finish.md`.
+
+## Binding file
+
+Write `<workspace>/.grok/rules/local-project.md` from `references/session-rule.md`, with `{{STORE}}` replaced by the absolute store path. Create `.grok/rules/` if it is missing. Later sessions load it at start. The session that writes it does not load it.
+
+Skip this write when Workspace says not to. A skipped write still leaves the store usable from `/local-project <slug>`.
+
+## Create
+
+1. Choose the workspace as Workspace describes. Create the directory and initialize git when that section says to.
+2. Refuse when `<grok-home>/local-projects/<slug>/` already exists.
+3. Copy templates into the store:
+   - `references/seed-preferences.md` → `preferences.md`
+   - `references/notes.md` → `notes.md`
+   - `references/handoff.md` → `handoff.md`
+   - `references/principles/` → `principles/`
+   - `references/workflows/` → `workflows/`
+4. Write `project.json`:
+
+```json
+{
+  "name": "<slug>",
+  "slug": "<slug>",
+  "prefix": "<3 letters>",
+  "workspace": "<absolute workspace>",
+  "extraWorkspaces": [],
+  "archived": false,
+  "nextId": 1,
+  "nextWorker": 1,
+  "created": "<YYYY-MM-DD>"
+}
+```
+
+Prefix: first three letters of the slug, uppercased, padded with `X` if shorter. If that prefix is already in another `project.json`, append a digit until it is unique.
+
+5. Replace `{{NAME}}`, `{{SLUG}}`, `{{PREFIX}}`, `{{WORKSPACE}}`, `{{DATE}}`, and `{{GROK_HOME}}` in the copied files. `{{GROK_HOME}}` is the absolute grok home.
+6. Create empty `docs/`, `internal/`, `media/`, and an empty `archived.md`.
+7. Write the binding file as Binding file describes. Then follow `references/workflows/git-identity.md` in that workspace.
+8. If `<grok-home>/local-projects/_user/preferences.md` exists, show the owner its lines on this turn and leave the personal file unchanged. Copy a line into this project's `preferences.md` on a later turn, when the owner approves that line. A goal they already gave still spawns on this turn.
+9. If a goal was given, queue it. One piece is `<PREFIX>-1` and `nextId` becomes 2. Several independent pieces get consecutive ids from 1, and `nextId` becomes one past the last. The turn procedure below starts a worker for each of those rows before the reply.
+
+## Every turn after the store exists
+
+This skill stays in effect for every later user message in this conversation, and for a wake that says a recorded worker finished or that the worker's one-shot watcher printed. A later message does not run `/local-project` again and does not re-inject this file. Before that reply, read the store anyway. Do not answer it as an ordinary coding session. A session started later in this workspace loads `<workspace>/.grok/rules/local-project.md` at start. That file is not loaded by the session that writes it.
+
+1. Copy `references/workflows/git-identity.md`, `references/workflows/worker-finish.md`, and `references/principles/workers.md` over the store's copies. When `preferences.md` has no dated line in the owner's words, replace it from `references/seed-preferences.md` and fill its placeholders. When it has dated lines and does not mention `workflows/worker-finish.md`, add the Status bullet and the Watches bullet from `references/seed-preferences.md` that name that file. When it does not mention `features.active_agent_messages`, add the seed bullet that tells the coordinator to stop before a spawn or a steer. Leave the rest of the file. Then read `handoff.md`, `notes.md`, and `preferences.md`. Follow `preferences.md`. A wake that says a recorded worker finished, or that the worker's watcher printed, follows `workflows/worker-finish.md` before the reply.
+2. Confirm this session has the subagent message tool (`SendToAgent` or `send_subagent_message`). If it does not, tell the owner this session started without `features.active_agent_messages` and stop before spawning or steering.
+3. On resume, rewrite the binding file as Binding file describes. On the turn the store was created, spawn a worker for each goal queued in that turn when `preferences.md` allows a spawn and Workspace allows a spawn. If it does not, leave those rows Queued and tell the owner. On a later turn, carry out the owner's instruction the way `preferences.md` describes. A spawn follows the store's `workflows/git-identity.md` in the repository that worker will edit.
+4. Update `notes.md` and `handoff.md` before you reply.

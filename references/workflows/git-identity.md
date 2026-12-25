@@ -1,0 +1,17 @@
+# Git identity
+
+**Use when** the project repository is created, and before every spawn, in the repository that worker will edit.
+
+**Result.** That repository has a local `user.name` and `user.email`, and `git rev-parse HEAD` succeeds, so a worktree can branch from it.
+
+**Steps.**
+
+Run these in that repository. `git config` has no `--global` flag. If `git rev-parse --is-inside-work-tree` fails, stop and leave the task Queued. The project folder is initialized only by the Workspace section. An extra repository the owner named stays Queued until it is a git checkout.
+
+1. A value is already set only when `git config --local --get` prints it. A global value does not count. If `user.name` is missing, the coordinator chooses a name for this project and sets it. If `user.email` is missing, the coordinator chooses an address ending in `@localhost` and sets it. When the owner has supplied a name or an email, use that value for the missing field. Leave a local value that is already set. When `handoff.md` says overnight is in effect, write the name and email into the plan in `docs/` and do not tell the owner. Otherwise tell the owner the name and email now recorded.
+2. If `git rev-parse HEAD` fails and the repository has no files besides `.git`, create the first commit with `git commit --allow-empty -m "Initial commit"`.
+3. If `git rev-parse HEAD` fails and files are already there, commit those files as they stand, with `git add -A` and `git commit -m "Initial commit"`. Do not change their contents.
+4. If `git rev-parse HEAD` succeeds, do not commit. Leave any uncommitted files for the worker that owns them.
+5. If a command fails, stop. Leave the task Queued. Report that command's output. Do not spawn, and do not move the task onto the shared checkout.
+
+**Checks.** `git config --local --get user.name` and `git config --local --get user.email` each print a value, and `git rev-parse HEAD` prints a commit.
