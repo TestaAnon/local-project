@@ -2,7 +2,7 @@
 
 **Use when** a recorded worker finishes, or this session is woken by that worker's done-file watcher.
 
-**Result.** The tracker matches the check just run. The owner has one reply for that done line. The work stops only when the coordinator believes the task is fully completed to maximum quality. A failure is fixed by the coordinator in that turn.
+**Result.** The tracker matches the check just run. The owner has one reply for that done line. The work stops only when the coordinator believes the task is fully completed to maximum quality. A failure is fixed in that turn by the steer in the preferences bullet that begins `The work stops only`. That turn writes no product file in the task checkout.
 
 The done file is one absolute path, chosen before the spawn and written into the kickoff and the Watching row.
 
@@ -10,7 +10,7 @@ The done file is one absolute path, chosen before the spawn and written into the
 
 That path is the same for a shared checkout and for a worktree, including a worktree the spawn tool created. The directory may not exist yet. The worker creates it. The worker writes that file even when the product edits are in a worktree and this path is in the shared checkout. The worker does not create `<workspace>/.grok/worktrees/<TASK-ID>` unless the kickoff's worktree steps created it. The report names the absolute checkout the worker edited, and the coordinator records that path in the task row's `checkout:` field. The line is a commit hash, `none` when there was no commit, or `stopped: ` followed by the reason. There is no commit when the task changed no files, and when the kickoff says the owner asked not to commit.
 
-**Steps.**
+**Steps.** A product fix on any step below is that steer. This turn creates or edits no product file in the task checkout.
 
 1. Handle each done line once. A completion wake and that task's watcher wake are the same done line. The Watching row records the line already handled. When this wake's line matches that record, stop. Send nothing. When this wake has no done line of its own and the task row is already in For Review or Done, stop. Send nothing. Sending nothing means no message at all, including a message that the result is already in review. When the line is new, write it on the Watching row as the handled line before any reply and before the later steps. A wake that is only the watcher's exit, after its sentinel was already handled, sends nothing. Deleting the done file clears that recorded line. The next write is a new line even when its text is `none` again.
 2. When the done file is missing, or its first line is empty, the worker did not finish the task. Use the reason in the worker's result when that result has one. When it has none, the reason is `no done line`. File that result under `internal/<task-id>.md` when the wake has a result and that file is missing. Leave the row In Progress. Reply with that reason. Delete the done file, clear the handled line, steer the recorded worker to fix that failure in this turn, and arm one watcher. After two redirects, replace that worker instead of steering. Set the handoff status to `running` once that send is accepted. When the send needs resume, use the resume call in `preferences.md` and continue the fix. Do not wait for the owner. Do not continue these steps.
@@ -39,4 +39,4 @@ Write-Output "AGENT_LOOP_WAKE_worker-<TASK-ID> $line"
 
 On another shell, use the same path, the same 30-second wait, one print, and an exit.
 
-**Checks.** A task the coordinator believes is fully completed moved to For Review, or a failure left the row In Progress with one steer and a new watcher. The owner got one reply for that done line. A later wake for that same line sent nothing. No watcher is still running after the row left In Progress.
+**Checks.** A task the coordinator believes is fully completed moved to For Review, or a failure left the row In Progress with one steer and a new watcher. The owner got one reply for that done line. A failed check and a quality gap wrote no product file in the task checkout. A later wake for that same line sent nothing. No watcher is still running after the row left In Progress.
