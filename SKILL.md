@@ -48,7 +48,7 @@ A store that already records a folder hitting either limit gets a new folder on 
 
 ## Worker names
 
-Assign the worker id and the spawn description by the Name the worker bullet in the store's `preferences.md`. That bullet is the only copy of the rule. A later session in the project folder reads it and does not read this file.
+Assign the worker id and the spawn description by the Name the worker bullet in the store's `preferences.md`. That bullet is the only full copy of the rule; names are task-first, `<TASK-ID> (W-<n>) <words>` (for example `ABC-1 (W-1) Mar 3 status page`). A later session in the project folder reads it and does not read this file.
 
 ## Git identity
 
