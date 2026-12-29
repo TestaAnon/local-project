@@ -1,4 +1,4 @@
-# local-project
+# local-project (DEPRECATED)
 
 A Grok skill. The session that runs it becomes a local project coordinator: it keeps a store on disk and delegates the work to background subagents.
 
